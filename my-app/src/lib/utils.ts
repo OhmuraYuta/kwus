@@ -1,26 +1,22 @@
 import axios from "axios";
-import iconv from "iconv-lite";
-import { Platform } from "@/components/DeepDivePlatformSelector";
 
 export function fetchGoogleSuggests(keyword: string | null) {
     const params = {
-        client: 'chrome',
+        client: 'gws-wiz-serp',
         hl: 'ja',
-        gl: 'JP',
         q: keyword,
     }
 
-    const url = 'https://suggestqueries.google.com/complete/search';
+    const url = 'https://www.google.com/complete/s';
 
-    const sendRequest = async () => {
+    const sendRequest = async (): Promise<string[]> => {
         const res = await axios.get(url, {
             params: params,
             responseType: 'arraybuffer'
         });
-        const decodedData = iconv.decode(res.data, 'Shift_JIS');
-        const parsedData = JSON.parse(decodedData);
-        const suggestions = parsedData[1];
-        return suggestions;
+        console.log(res.data.toString('utf8'))
+        const decodedData = res.data.toString('utf8')
+        return JSON.parse(decodedData.slice(19, -1))[0].map((l: unknown[]) => l[0]);
     }
 
     return sendRequest();
